@@ -111,10 +111,10 @@
     <section class="hero">
       <div class="badge">Junkle for Mac, iPhone and iPad</div>
       <h1>Privacy Policy</h1>
-      <p class="muted">Last updated: 2026-12-20</p>
+      <p class="muted">Last updated: 2026-12-26</p>
       <p>
         Junkle keeps the things you copy, capture and save. They are stored on your own device.
-        They leave it only when you turn on cloud sync, share something, or use a feature described below.
+        They leave it only when you turn on cloud sync, copy files to a server you added, share something, or use a feature described below.
         The developer does not run a server that receives your content.
       </p>
     </section>
@@ -135,6 +135,9 @@
         <li>Screen content, when you take a screenshot, record the screen or read text from the screen</li>
         <li>Information about new files in your Downloads folder, when you turn on download monitoring</li>
         <li>Folders and files you open in Junkle</li>
+        <li>Microphone audio, when you use voice commands or record your own command phrases</li>
+        <li>Microphone audio while the optional wake phrase is on. The microphone then stays on so that Junkle can hear the phrase. Junkle listens for it on your Mac and does not save that audio.</li>
+        <li>The address and sign-in details of a file server or storage account you add</li>
         <li>Accessibility access, if you allow it, to paste an item you choose into the app you are typing in and to place the picker near the text cursor</li>
       </ul>
       <h3>On iPhone and iPad</h3>
@@ -150,6 +153,8 @@
       <ul>
         <li>To keep, show, search and organize your items</li>
         <li>To record and transcribe voice memos</li>
+        <li>To understand and carry out your voice commands on Mac</li>
+        <li>To connect to the file servers and storage accounts you add on Mac</li>
         <li>To show link previews</li>
         <li>To sync your items and send links or text between your own devices, when you turn on sync</li>
         <li>To remember your settings and your purchase status</li>
@@ -165,10 +170,22 @@
     </section>
 
     <section class="panel">
+      <h2>File Servers on Mac</h2>
+      <p>You can connect Junkle to your own file server or storage account: SMB, WebDAV, NFS, FTP, FTP over TLS, SFTP, Amazon S3 or Backblaze B2. This is optional.</p>
+      <ul>
+        <li>Junkle connects directly to the address you enter. The developer does not receive your files or sign-in details.</li>
+        <li>Files you copy, move or edit there are sent to that server. They stay there until you delete them, and the privacy policy of whoever runs the server applies.</li>
+        <li>For FTP, SFTP, Amazon S3 and Backblaze B2, passwords and keys are saved only if you choose to save them, and only in the Apple Keychain.</li>
+        <li>Plain FTP and addresses that start with http:// are not encrypted. Others on the network could see what is sent. Use an encrypted connection when you can.</li>
+        <li>To show some of these connections as folders, Junkle runs a small helper on your Mac while you are connected. Other devices cannot reach it.</li>
+      </ul>
+    </section>
+
+    <section class="panel">
       <h2>Other Network Connections</h2>
       <ul>
         <li><strong>Link previews:</strong> Junkle may contact a saved link’s website for its title and picture.</li>
-        <li><strong>Speech recognition:</strong> transcription uses Apple’s speech recognition. Audio may be sent to Apple for processing.</li>
+        <li><strong>Speech recognition:</strong> transcription and voice commands use Apple’s speech recognition. Audio may be sent to Apple for processing.</li>
         <li><strong>Parcel tracking:</strong> when you choose Track Parcel, your browser opens the carrier’s website or 17TRACK with the tracking number. Nothing is sent until you choose it.</li>
         <li><strong>Announcements:</strong> Junkle downloads a public notice file from GitHub. None of your content is sent.</li>
         <li><strong>Purchases:</strong> Apple handles payment. Junkle learns only which Junkle purchases are active, and never receives your payment details.</li>

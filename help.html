@@ -38,7 +38,8 @@ nav a{text-decoration:none;font-weight:600;font-size:16px;padding:10px 0}nav a:h
 footer{background:var(--deep);color:#dbe9e0;padding:32px max(5vw,18px)}footer .in{display:flex;flex-wrap:wrap;gap:8px 26px}footer span{margin-right:auto;padding:8px 0}footer a{padding:8px 0}
 .btn{display:inline-flex;align-items:center;min-height:50px;padding:10px 24px;border-radius:16px;background:var(--sun);color:var(--ink);font-weight:700;text-decoration:none}
 .btn.line{background:none;box-shadow:inset 0 0 0 2px currentColor;color:inherit}
-@media(max-width:760px){nav .sm{display:none}nav .in{gap:20px}}
+@media(max-width:760px){nav .in{gap:20px}}
+@media(max-width:560px){nav .in{gap:clamp(8px,3.4vw,20px)}nav a{font-size:clamp(14px,4vw,16px);padding:12px 0}nav .brand{font-size:0;gap:0}.brand img{width:36px;height:36px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
 .help{background:var(--sun)}h1{font-size:clamp(38px,6vw,60px)}
 .guide{padding-top:clamp(36px,5vw,64px)}.guide>.in{display:grid;grid-template-columns:230px minmax(0,1fr);gap:64px}
@@ -54,7 +55,7 @@ table{border-collapse:collapse;width:100%;margin-top:16px}th{text-align:left;fon
 <body>
 <nav><div class="in">
 <a class="brand" href="index.html"><img src="images/icon.png" alt="" width="42" height="42">Junkle</a>
-<a class="sm" href="index.html#paste">Paste</a><a class="sm" href="index.html#workspace">Files</a><a class="sm" href="index.html#phone">iPhone</a><a href="index.html#pricing">Pricing</a><a href="help.html">Help</a>
+<a href="index.html#paste">Paste</a><a href="index.html#workspace">Files</a><a href="index.html#phone">iPhone</a><a href="index.html#pricing">Pricing</a><a href="help.html">Help</a>
 </div></nav>
 <main>
 <header class="help band"><div class="in"><h1>Junkle help</h1><p class="lead">Short answers for everyday use on the Mac, iPhone and iPad. New here? Read <a href="#start">Get started</a> and skip the rest until you need it.</p></div></header>
