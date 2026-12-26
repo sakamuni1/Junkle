@@ -1,0 +1,1319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Church of Sirius</title>
+<meta name="claude:search" content="An English-language website for The Church of Sirius, a fictional religious community that pairs earnest scripture with doubt. It has two books of verses, ten teachings, a heart-sutra style chant, an FAQ and a small sand ritual. Muted sand and dark tidal colors with a sidebar index; reads like a temple or monastery site.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    /* layout idea: fixed index sidebar + one 640px reading column; a dark tidal hero on Home only */
+    --sand:#EAE3D2;
+    --sand-deep:#E0D6BC;
+    --ink:#211F1B;
+    --ink-soft:#4B473D;
+    --ink-faint:#686150;
+    --wood:#8A5A31;
+    --wood-glow:#C08F5C;
+    --foam:#52665A;
+    --foam-light:#9DB0A3;
+    --tide:#1B211D;
+    --tide-2:#242B26;
+    --line:rgba(33,31,27,.16);
+    --line-soft:rgba(33,31,27,.09);
+    --line-strong:rgba(33,31,27,.32);
+    --display:'Gowun Batang','Noto Serif KR','Nanum Myeongjo',serif;
+    --body:'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;
+    color-scheme:light;
+  }
+
+  *{box-sizing:border-box;}
+  html{background:var(--sand);}
+  body{
+    margin:0;
+    background:var(--sand);
+    color:var(--ink);
+    font-family:var(--body);
+    font-size:17px;
+    line-height:1.8;
+    overflow-wrap:break-word;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:inherit;}
+  ::selection{background:var(--wood);color:var(--sand);}
+  a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--wood);outline-offset:3px;}
+  h1,h2,h3{text-wrap:balance;}
+
+  .shell{display:flex;min-height:100vh;}
+
+  /* ---------- sidebar ---------- */
+  .sidebar{
+    width:268px;flex:0 0 268px;
+    position:sticky;top:0;height:100vh;overflow-y:auto;
+    padding:42px 28px 28px;
+    border-right:1px solid var(--line);
+    background:var(--sand);
+  }
+  .brand{display:flex;align-items:center;gap:12px;text-decoration:none;margin-bottom:8px;}
+  .brand svg{width:20px;height:20px;flex:0 0 auto;}
+  .brand-name{font-family:var(--display);font-weight:700;font-size:20px;line-height:1.15;letter-spacing:.01em;}
+  .brand-en{font-size:11px;letter-spacing:.2em;color:var(--ink-faint);margin:0 0 6px 32px;}
+  .brand-sub{font-size:13px;color:var(--ink-soft);margin:0 0 30px 32px;line-height:1.6;}
+  .toc{display:flex;flex-direction:column;}
+  .toc a{
+    display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:baseline;
+    padding:7px 4px;text-decoration:none;color:var(--ink-soft);font-size:15px;
+    transition:color .18s ease;
+  }
+  .toc .label{display:inline;margin:0;font-family:var(--body);font-size:inherit;color:inherit;justify-self:start;}
+  .toc .num{font-family:var(--display);font-size:13.5px;color:var(--ink-faint);text-align:right;}
+  .toc a:hover{color:var(--ink);}
+  .toc a:hover .num{color:var(--wood);}
+  .toc a[aria-current="page"]{color:var(--ink);}
+  .toc a[aria-current="page"] .num{color:var(--wood);}
+  .toc a[aria-current="page"] .label{border-bottom:1px solid var(--wood);}
+  .sidebar-foot{margin-top:32px;padding-top:16px;border-top:1px solid var(--line);font-size:12px;color:var(--ink-faint);}
+
+  .toc-toggle{display:none;}
+  .scrim{display:none;}
+
+  /* ---------- main + pages ---------- */
+  main{flex:1 1 auto;min-width:0;}
+  .page{display:none;max-width:640px;margin:0 auto;padding:76px 24px 64px;}
+  .page.active{display:block;animation:rise .45s ease both;}
+  @keyframes rise{from{transform:translateY(6px);}to{transform:none;}}
+  .page.home{max-width:none;padding:0;}
+  .page-body{max-width:640px;margin:0 auto;padding:48px 24px 64px;}
+  .page > h1.title:focus,.page h1:focus{outline:none;}
+
+  .eyebrow{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--wood);margin:0 0 12px;}
+  h1.title{font-family:var(--display);font-weight:700;font-size:40px;line-height:1.25;margin:0 0 8px;}
+  h2.subtitle{font-family:var(--display);font-weight:400;font-size:19px;color:var(--ink-soft);margin:0 0 40px;}
+  .label{font-family:var(--display);font-size:16px;color:var(--wood);margin:0 0 12px;display:block;}
+  p{margin:0 0 1.3em;}
+  .lede{font-family:var(--display);font-size:20px;line-height:1.7;}
+  .stanza{font-family:var(--display);font-size:19px;line-height:1.95;color:var(--ink);}
+  .rule{border:none;border-top:1px solid var(--line);margin:44px 0;}
+  .glyph{text-align:center;color:var(--wood);margin:40px 0;font-size:14px;letter-spacing:.6em;}
+
+  blockquote{
+    margin:30px 0;padding:2px 0 2px 22px;border-left:2px solid var(--wood);
+    font-family:var(--display);font-size:20px;line-height:1.7;color:var(--ink-soft);
+  }
+
+  .btn-row{display:flex;gap:12px;flex-wrap:wrap;margin-top:34px;}
+  .btn{
+    display:inline-block;padding:12px 24px;border:1px solid var(--ink);color:var(--ink);
+    text-decoration:none;font-family:var(--body);font-size:14.5px;letter-spacing:.04em;
+    background:transparent;cursor:pointer;border-radius:1px;
+    transition:background .18s ease,color .18s ease;
+  }
+  .btn:hover{background:var(--ink);color:var(--sand);}
+  .btn.quiet{border-color:var(--line-strong);color:var(--ink-soft);}
+  .btn.quiet:hover{background:var(--ink-soft);border-color:var(--ink-soft);color:var(--sand);}
+  .btn:disabled{opacity:.55;cursor:default;background:transparent;color:var(--ink);}
+
+  .commentary{
+    margin-top:34px;padding:22px 26px;background:var(--sand-deep);border-left:2px solid var(--wood);
+    font-size:15.5px;line-height:1.85;color:var(--ink-soft);
+  }
+  .commentary .label{margin-bottom:6px;font-size:14.5px;}
+  .commentary p:last-child{margin-bottom:0;}
+
+  .paginate{
+    display:flex;justify-content:space-between;align-items:flex-start;gap:20px;
+    margin-top:64px;padding-top:20px;border-top:1px solid var(--line);font-size:15px;
+  }
+  .paginate a{text-decoration:none;color:var(--ink-soft);transition:color .18s ease;}
+  .paginate a:hover{color:var(--wood);}
+  .paginate .dir{display:block;font-size:12px;color:var(--ink-faint);margin-bottom:2px;}
+  .paginate a:last-child{text-align:right;}
+
+  /* ---------- hero (Home) ---------- */
+  .hero{
+    background:linear-gradient(180deg,var(--tide) 0,var(--tide-2) calc(100% - 110px),var(--tide-2) 100%);
+    color:#F1EBDC;
+    padding:84px 0 0;
+  }
+  .hero-inner{max-width:688px;margin:0 auto;padding:0 24px 56px;}
+  .hero .eyebrow{color:var(--foam-light);}
+  .hero h1{
+    font-family:var(--display);font-weight:700;
+    font-size:clamp(30px,4.2vw,42px);line-height:1.3;margin:0 0 18px;
+  }
+  .hero .tag{font-family:var(--display);font-size:19px;color:#CFC8B4;margin:0;}
+  .tideline{display:block;width:100%;height:110px;}
+  .tideline .prints{fill:#4A554E;animation:prints-fade 3.4s ease-in-out .5s both;}
+  .tideline .sweep{animation:sweep 3.2s ease-in-out .5s both;}
+  .tideline .shore{fill:var(--sand);}
+  @keyframes prints-fade{0%,65%{opacity:1;}100%{opacity:0;}}
+  @keyframes sweep{from{transform:translateX(-105%);}to{transform:translateX(0);}}
+
+  /* today's verse */
+  .daily{margin:38px 0 0;padding:24px 26px;background:var(--sand-deep);border-left:2px solid var(--wood);}
+  .daily .label{margin-bottom:8px;font-size:14.5px;}
+  .daily-text{font-family:var(--display);font-size:19px;line-height:1.85;margin:0 0 10px;}
+  .daily-ref{font-size:13px;color:var(--ink-faint);margin:0;}
+  .daily-ref a{color:var(--wood);text-decoration:none;border-bottom:1px solid var(--line-strong);}
+
+  /* ---------- scripture ---------- */
+  .bookmarks{margin:0 0 48px;padding:20px 22px 22px;border:1px solid var(--line);background:rgba(224,214,188,.42);}
+  .bookmarks .eyebrow{margin-bottom:12px;}
+  .bm-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 10px;}
+  .bm{
+    display:flex;flex-direction:column;padding:9px 12px;text-decoration:none;
+    border-left:2px solid var(--line-strong);color:var(--ink-soft);
+    transition:border-color .18s ease,background .18s ease,color .18s ease;
+  }
+  .bm span{font-size:12px;color:var(--wood);}
+  .bm strong{font-family:var(--display);font-weight:700;font-size:17px;line-height:1.3;}
+  .bm em{font-style:normal;font-size:12.5px;color:var(--ink-faint);}
+  .bm:hover{border-left-color:var(--wood);background:var(--sand);color:var(--ink);}
+
+  .book-title{margin:0 0 6px;}
+  .chapter{padding-top:8px;margin-bottom:56px;scroll-margin-top:24px;}
+  .chapter-head{margin-bottom:18px;}
+  .chnum{display:block;font-family:var(--display);font-size:15px;color:var(--wood);margin-bottom:4px;}
+  .chapter-head h3{font-family:var(--display);font-weight:700;font-size:29px;line-height:1.3;margin:0;}
+  .chsub{font-size:13.5px;color:var(--ink-faint);margin:4px 0 0;}
+  .verses{list-style:none;margin:0;padding:0;counter-reset:v;}
+  .verses li{
+    counter-increment:v;display:grid;grid-template-columns:2.4rem minmax(0,1fr);
+    padding:13px 0 15px;border-bottom:1px solid var(--line-soft);
+  }
+  .verses li:last-child{border-bottom:none;}
+  .verses li::before{
+    content:counter(v);font-family:var(--display);font-size:15px;line-height:2.1;
+    color:var(--wood);text-align:right;padding-right:.9rem;
+  }
+  .chapter-top{text-align:right;margin:14px 0 0;font-size:13.5px;}
+  .chapter-top a{color:var(--ink-faint);text-decoration:none;}
+  .chapter-top a:hover{color:var(--wood);}
+
+  /* ---------- the way ---------- */
+  .tenet{padding:26px 0;border-top:1px solid var(--line);}
+  .tenet:first-of-type{border-top:none;padding-top:0;}
+  .tenet-num{font-family:var(--display);font-size:15px;color:var(--wood);margin:0 0 2px;}
+  .tenet-title{font-family:var(--display);font-weight:700;font-size:23px;line-height:1.45;margin:0 0 12px;}
+  .tenet p{color:var(--ink-soft);}
+  .tenet p:last-child{margin-bottom:0;}
+
+  /* ---------- heart chant ---------- */
+  .chant{font-family:var(--display);font-size:19px;line-height:1.95;margin:0 0 34px;}
+  .chant p{margin:0;}
+  .chant.mantra{color:var(--wood);text-align:center;margin-top:40px;}
+
+  /* ---------- founder ---------- */
+  .record{margin-top:34px;padding:24px 28px;border:1px solid var(--line-strong);text-align:center;font-family:var(--display);color:var(--ink-soft);}
+  .record p{margin:0 0 4px;}
+  .record p:last-child{margin:0;color:var(--wood);}
+
+  /* ---------- practice ---------- */
+  .practice{padding:24px 0;border-top:1px solid var(--line);}
+  .practice:first-of-type{border-top:none;padding-top:0;}
+  .practice-no{display:block;font-family:var(--display);font-size:15px;color:var(--wood);margin-bottom:2px;}
+  .practice-title{font-family:var(--display);font-weight:700;font-size:23px;margin:0 0 10px;}
+  .practice p:last-child{margin-bottom:0;}
+
+  .rite{margin-top:12px;background:linear-gradient(180deg,var(--tide) 0,var(--tide-2) 100%);color:#F1EBDC;padding:26px 24px 22px;}
+  .rite .label{color:var(--wood-glow);}
+  .rite p{color:#D8D2C0;font-size:15.5px;}
+  #sandCanvas{display:block;width:100%;height:170px;margin:6px 0 16px;}
+  .rite .btn{border-color:#8A8472;color:#F1EBDC;}
+  .rite .btn:hover{background:#F1EBDC;color:var(--tide);}
+  #riteLine{font-family:var(--display);font-size:18px;color:#F1EBDC;margin:18px 0 0;min-height:1.85em;opacity:0;transition:opacity 1.1s ease;}
+  #riteLine.show{opacity:1;}
+
+  /* ---------- faq ---------- */
+  .faq details{border-top:1px solid var(--line);}
+  .faq details:last-child{border-bottom:1px solid var(--line);}
+  .faq summary{
+    list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:16px;
+    padding:18px 0;font-family:var(--display);font-weight:700;font-size:18.5px;line-height:1.5;
+  }
+  .faq summary::-webkit-details-marker{display:none;}
+  .faq summary::after{content:"＋";color:var(--wood);font-family:var(--body);font-weight:400;transition:transform .25s ease;flex:0 0 auto;}
+  .faq details[open] summary::after{transform:rotate(45deg);}
+  .faq .ans{padding:0 0 20px;color:var(--ink-soft);}
+  .faq .ans p:last-child{margin-bottom:0;}
+
+  /* ---------- mission / thanks / join / goodbye ---------- */
+  .principle{display:grid;grid-template-columns:6.6rem minmax(0,1fr);gap:8px;margin-bottom:10px;}
+  .principle .n{font-family:var(--display);color:var(--wood);}
+  .figure{padding:22px 0;border-top:1px solid var(--line);}
+  .figure:first-of-type{border-top:none;padding-top:0;}
+  .figure-name{font-family:var(--display);font-weight:700;font-size:21px;margin:0 0 6px;}
+  .figure p{color:var(--ink-soft);margin:0 0 3px;}
+
+  .vow{padding:26px 28px;background:var(--sand-deep);border-left:2px solid var(--wood);margin:30px 0;font-family:var(--display);font-size:19px;line-height:1.8;}
+  .vow p:last-child{margin-bottom:0;}
+  #joinResponse{margin-top:26px;}
+  #joinResponse .confirm{color:var(--ink-soft);margin-bottom:10px;}
+  #joinResponse .final{font-family:var(--display);font-weight:700;font-size:25px;color:var(--tide);margin:0;}
+  #joinResponse [hidden]{display:none;}
+
+  .final-mark{margin-top:56px;text-align:center;color:var(--ink-faint);font-size:13px;letter-spacing:.05em;line-height:2;}
+  .final-mark .amen{display:block;font-family:var(--display);font-weight:700;font-size:22px;color:var(--tide);letter-spacing:.04em;margin-bottom:10px;}
+
+  /* ---------- responsive ---------- */
+  @media (max-width:880px){
+    .shell{display:block;}
+    .sidebar{
+      position:fixed;left:0;top:0;bottom:0;z-index:30;width:82vw;max-width:310px;
+      transform:translateX(-100%);transition:transform .3s ease;
+    }
+    .sidebar.open{transform:none;}
+    .toc-toggle{
+      display:flex;position:fixed;top:14px;left:14px;z-index:31;align-items:center;
+      padding:8px 14px;background:var(--sand);border:1px solid var(--line-strong);
+      font-family:var(--body);font-size:14px;color:var(--ink);cursor:pointer;
+    }
+    .scrim{display:block;position:fixed;inset:0;z-index:29;background:rgba(20,17,12,.38);opacity:0;pointer-events:none;transition:opacity .3s ease;}
+    .scrim.show{opacity:1;pointer-events:auto;}
+    .page{padding-top:84px;}
+    .hero{padding-top:92px;}
+    h1.title{font-size:32px;}
+  }
+  @media (max-width:560px){
+    .bm-grid{grid-template-columns:1fr;}
+    .page{padding-left:18px;padding-right:18px;}
+    .page-body{padding-left:18px;padding-right:18px;}
+    .hero-inner{padding-left:18px;padding-right:18px;}
+    .paginate{margin-top:48px;}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{animation-duration:.001ms !important;animation-delay:0s !important;transition-duration:.001ms !important;}
+  }
+</style>
+</head>
+<body>
+
+<div class="shell">
+
+  <button class="toc-toggle" id="tocToggle" aria-expanded="false" aria-controls="sidebar">Menu</button>
+  <div class="scrim" id="scrim"></div>
+
+  <aside class="sidebar" id="sidebar" aria-label="Site contents">
+    <a class="brand" href="#home">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 L13.6 10.4 L22 12 L13.6 13.6 L12 22 L10.4 13.6 L2 12 L10.4 10.4 Z" fill="#8A5A31"/></svg>
+      <span class="brand-name">The Church<br>of Sirius</span>
+    </a>
+    <p class="brand-en">JINJIGYO · 진지교</p>
+    <p class="brand-sub">A community of those who believe in seriousness</p>
+
+    <nav class="toc" id="toc">
+      <a href="#home"><span class="num">I</span><span class="label">Home</span></a>
+      <a href="#church"><span class="num">II</span><span class="label">The Church</span></a>
+      <a href="#scripture"><span class="num">III</span><span class="label">Scripture</span></a>
+      <a href="#way"><span class="num">IV</span><span class="label">The Way</span></a>
+      <a href="#seriousness"><span class="num">V</span><span class="label">Seriousness Sutra</span></a>
+      <a href="#founder"><span class="num">VI</span><span class="label">The Founder</span></a>
+      <a href="#practice"><span class="num">VII</span><span class="label">Practice</span></a>
+      <a href="#questions"><span class="num">VIII</span><span class="label">Questions</span></a>
+      <a href="#mission"><span class="num">IX</span><span class="label">The Mission</span></a>
+      <a href="#thanks"><span class="num">X</span><span class="label">Special Thanks</span></a>
+      <a href="#join"><span class="num">XI</span><span class="label">Join Us</span></a>
+      <a href="#goodbye"><span class="num">XII</span><span class="label">Goodbye</span></a>
+    </nav>
+
+    <div class="sidebar-foot">We do not know what we are doing.</div>
+  </aside>
+
+  <main>
+
+    <!-- I. HOME -->
+    <section class="page home active" id="page-home" data-name="home">
+      <div class="hero">
+        <div class="hero-inner">
+          <p class="eyebrow">The Church of Sirius</p>
+          <h1 tabindex="-1">A house for those who hold the sand, knowing it is sand</h1>
+          <p class="tag">A community of those who believe in seriousness</p>
+        </div>
+        <svg class="tideline" viewBox="0 0 1200 110" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
+          <defs>
+            <g id="fp">
+              <ellipse cx="0" cy="0" rx="5.5" ry="9"/>
+              <circle cx="-3.6" cy="-12" r="1.7"/><circle cx="-.8" cy="-13.4" r="1.7"/>
+              <circle cx="2.2" cy="-12.8" r="1.6"/><circle cx="4.4" cy="-10.8" r="1.4"/>
+            </g>
+          </defs>
+          <g class="prints">
+            <use href="#fp" transform="translate(410 40) rotate(90)"/>
+            <use href="#fp" transform="translate(456 58) rotate(90)"/>
+            <use href="#fp" transform="translate(502 40) rotate(90)"/>
+            <use href="#fp" transform="translate(548 58) rotate(90)"/>
+            <use href="#fp" transform="translate(594 40) rotate(90)"/>
+            <use href="#fp" transform="translate(640 58) rotate(90)"/>
+            <use href="#fp" transform="translate(686 40) rotate(90)"/>
+            <use href="#fp" transform="translate(732 58) rotate(90)"/>
+          </g>
+          <g class="sweep">
+            <rect x="0" y="0" width="1200" height="110" fill="#242B26"/>
+            <path d="M1200 0 q18 18 0 36 t0 36 t0 38" fill="none" stroke="#6F8377" stroke-opacity=".55" stroke-width="2.5"/>
+          </g>
+          <path class="shore" d="M0 98 Q150 84 300 98 T600 98 T900 98 T1200 98 V110 H0 Z"/>
+        </svg>
+      </div>
+
+      <div class="page-body">
+        <p class="lede">For a long time we have revered many things.</p>
+        <p class="stanza">We revered God,<br>we revered truth,<br>we revered reason,<br>we revered enlightenment,<br>and at last we laid upon the altar<br>even the vow to revere nothing.</p>
+        <p>Yet one question would not go out, like incense that refuses to die.</p>
+        <blockquote>Why do we bow so heavily before all of this?</blockquote>
+        <p>The Church of Sirius began in the shade of that question.</p>
+        <p>We promise no answer. Neither do we stop the mouth that asks.<br>We do not say we know the way. Nor do we follow the one who cries that there is no way.</p>
+        <p>We are serious. Perhaps too much.</p>
+
+        <div class="daily" id="daily">
+          <span class="label">Verse of the Day</span>
+          <p class="daily-text" id="dailyText">Eat, laugh, love, grieve, work, stumble, and live again.</p>
+          <p class="daily-ref"><a id="dailyLink" href="#chapter-7">Chapter 7 · Life · Verse 8</a></p>
+        </div>
+
+        <div class="btn-row">
+          <a class="btn" href="#church">Enter the Church</a>
+          <a class="btn quiet" href="#scripture">Read the Scripture</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- II. THE CHURCH -->
+    <section class="page" id="page-church" data-name="church">
+      <p class="eyebrow">The Church</p>
+      <h1 class="title" tabindex="-1">What Is the Church of Sirius?</h1>
+      <h2 class="subtitle">About the Church</h2>
+
+      <span class="label">What we believe</span>
+      <p class="lede">The Church of Sirius does not revere a single answer. We believe that human beings are makers of answers, and that they kneel before the answers they have made.</p>
+      <p>A person opens their eyes and looks upon the world. They name what they see, weave the names into a story, and believe the story in turn. And one evening they quietly kneel before the story they themselves have made.</p>
+      <p>We look at that evening for a long time.</p>
+      <p>The old teachings spoke of a thin cloth hung over the world and called it maya. This is how we read that cloth: the one who says he has lifted it, and the one who cries that it was never there, stand beneath the same cloth. It is like an eyelid. Even the hand that tries to lift it is woven of the same thread.</p>
+
+      <hr class="rule">
+
+      <span class="label">Our faith</span>
+      <p>A person makes meaning, and lives within the meaning made.</p>
+      <p>So meaning can be called neither false nor true. We use it, like breath, like water, because it is what our lives are made of.</p>
+
+      <hr class="rule">
+
+      <span class="label">What we do not seek</span>
+      <p>We promise no salvation. We guarantee no enlightenment. We proclaim no end to suffering. We do not say that we have found the truth.</p>
+      <p>Nor do we say that such things do not exist. The mouth that says “there is nothing” becomes a temple too.</p>
+      <p>One thing only we set apart: the staff and the crown. Whether the staff helped a step, footprints will tell. Whether the crown set upon the staff is true, no footprint can tell. What we doubt is not the staff but the crown.</p>
+
+      <hr class="rule">
+
+      <span class="label">Then why do we exist?</span>
+      <p class="lede">To live.</p>
+      <p>And, if possible, to be fooled a little less, and to play a little more.</p>
+
+      <div class="paginate">
+        <a href="#home"><span class="dir">← Previous</span>Home</a>
+        <a href="#scripture"><span class="dir">Next →</span>Scripture</a>
+      </div>
+    </section>
+
+    <!-- III. SCRIPTURE -->
+    <section class="page" id="page-scripture" data-name="scripture">
+      <div id="scripture-top"></div>
+      <p class="eyebrow">Scripture</p>
+      <h1 class="title" tabindex="-1">Scripture</h1>
+      <h2 class="subtitle">The First Book</h2>
+
+      <nav class="bookmarks" aria-label="Bookmarks for the First Book">
+        <p class="eyebrow">Bookmarks</p>
+        <div class="bm-grid">
+          <a class="bm" href="#chapter-1"><span>Chapter 1</span><strong>Why So Serious?</strong><em>The Millstone</em></a>
+          <a class="bm" href="#chapter-2"><span>Chapter 2</span><strong>Play</strong><em>The Child by the Water</em></a>
+          <a class="bm" href="#chapter-3"><span>Chapter 3</span><strong>Art</strong><em>Lotus and Mud</em></a>
+          <a class="bm" href="#chapter-4"><span>Chapter 4</span><strong>Question</strong><em>The Well</em></a>
+          <a class="bm" href="#chapter-5"><span>Chapter 5</span><strong>Doubt</strong><em>The Knife and the Raft</em></a>
+          <a class="bm" href="#chapter-6"><span>Chapter 6</span><strong>Laughter</strong><em>The Ascetic's Laughter</em></a>
+          <a class="bm" href="#chapter-7"><span>Chapter 7</span><strong>Life</strong><em>Evening Bread</em></a>
+          <a class="bm" href="#chapter-8"><span>Chapter 8</span><strong>Love</strong><em>The Cracked Jar</em></a>
+          <a class="bm" href="#chapter-9"><span>Chapter 9</span><strong>Nothing</strong><em>The Empty Bowl</em></a>
+          <a class="bm" href="#chapter-10"><span>Chapter 10</span><strong>Goodbye</strong><em>The Ferry Landing</em></a>
+        </div>
+      </nav>
+      <p class="chsub" style="margin:-26px 0 44px;">Ten chapters, ten verses to each. Begin anywhere.</p>
+
+      <article class="chapter" id="chapter-1">
+        <header class="chapter-head"><span class="chnum">Chapter 1</span><h3>Why So Serious?</h3><p class="chsub">The Millstone</p></header>
+        <ol class="verses">
+          <li>Long ago, the people of a village each carried a millstone in the breast. The name of the millstone was “my life.”</li>
+          <li>Every day they turned it, not knowing whether what came out was flour or meaning, and called the turning itself holy.</li>
+          <li>The heavier the stone, the deeper they bent; and pointing at one another's bowed backs they said, Behold, how serious we are.</li>
+          <li>One day a pilgrim passing through the village asked, Who set this stone upon your heart?</li>
+          <li>The people grew angry. Some said heaven had set it there, some said their ancestors, some said their own hands. But no one had ever seen the hand that sets the stone.</li>
+          <li>The pilgrim did not answer. He laughed. And the laughter seeped between the stones and lifted a pinch of flour into the air, light.</li>
+          <li>The Church draws one lesson from this tale: do not mold another millstone out of the words “put down your millstone.”</li>
+          <li>There are those heavy because they have lost one they loved, and those heavy because they love so many things. Do not scold that weight.</li>
+          <li>But on the day you begin to believe the weight is a command of heaven, open your palm slowly and look: is there truly a stone there?</li>
+          <li>Therefore, heavy one, be heavy. Now and then sit down beside the millstone and rest. And do not build too great an altar upon that rest either.</li>
+        </ol>
+        <p class="chapter-top"><a href="#scripture-top">↑ To the bookmarks</a></p>
+      </article>
+
+      <article class="chapter" id="chapter-2">
+        <header class="chapter-head"><span class="chnum">Chapter 2</span><h3>Play</h3><p class="chsub">The Child by the Water</p></header>
+        <ol class="verses">
+          <li>In one village there was a scale for weighing usefulness. The people laid the whole day upon it, and let whatever was light float away down the river.</li>
+          <li>In time even rest was given a price, laughter a measured benefit, and play a road to walk.</li>
+          <li>Then a child sat by the water and took up the sand in both hands. The child built a castle, but wanted nothing from it.</li>
+          <li>The tide came in and erased the castle. The child did not weep. If the child wished to build again, the child built; if not, the child went to gather shells.</li>
+          <li>The keeper of the scale saw this and clicked his tongue. What will that child become? The child had no words to answer, and was only soaked in the light of the water.</li>
+          <li>Therefore do not let the freedom of uselessness float down the river. It is a small mark that a person has not yet wholly become a tool.</li>
+          <li>But do not make play into a commandment either. “You must play” is only another kind of labor.</li>
+          <li>Do not compete to build the highest castle. Before the tide, the high castle and the low are the same.</li>
+          <li>To cross an empty hour without guilt is a deeper discipline than it seems. Clumsiness is fine.</li>
+          <li>On the days you can play, play. And if today you could not, do not call yourself a withered branch.</li>
+        </ol>
+        <p class="chapter-top"><a href="#scripture-top">↑ To the bookmarks</a></p>
+      </article>
+
+      <article class="chapter" id="chapter-3">
+        <header class="chapter-head"><span class="chnum">Chapter 3</span><h3>Art</h3><p class="chsub">Lotus and Mud</p></header>
+        <ol class="verses">
+          <li>A disciple asked his teacher, What is beauty? The teacher did not answer, but led him to the edge of a pond and bade him sit.</li>
+          <li>Out of the mud a single lotus had risen. The lotus had not asked the mud's permission, and was not ashamed of the mud.</li>
+          <li>Then a traveler plucked a string and made a song. The song did not answer the question, nor reveal its own meaning.</li>
+          <li>Of those who listened, one wept, one laughed, and one quietly rose and left.</li>
+          <li>The disciple asked again, So what is beauty? The teacher said, What just passed through your chest, what would you call it?</li>
+          <li>Art has no duty to reveal the secrets of the world. The artist has no duty to save anyone.</li>
+          <li>So look before you explain, and listen before you dissect. You may dissect, but it will not seat you in a higher place.</li>
+          <li>Some paintings will say nothing to you. Do not be ashamed that you did not understand.</li>
+          <li>Some songs will change your life. But you have no duty to play that song for everyone.</li>
+          <li>Make, see, hear, and pass on. Sometimes that is the longest sermon, and sometimes the way that needs no sermon at all.</li>
+        </ol>
+        <p class="chapter-top"><a href="#scripture-top">↑ To the bookmarks</a></p>
+      </article>
+
+      <article class="chapter" id="chapter-4">
+        <header class="chapter-head"><span class="chnum">Chapter 4</span><h3>Question</h3><p class="chsub">The Well</p></header>
+        <ol class="verses">
+          <li>Human beings became askers. They asked what a thing is, asked why they ask, and asked the asking itself again.</li>
+          <li>A wanderer came to a well and lowered the bucket. The rope ran out, and still the bottom was not reached.</li>
+          <li>He tied on more rope, and more. Until the sun set and the stars rose he kept tying, but the well had no end.</li>
+          <li>The keeper of the well said, That the rope does not reach is the rope's affair. How should a rope know the affairs of the bottom?</li>
+          <li>Only then did the wanderer set down the bucket and sit by the well. Sitting, he looked in, and saw that stars floated in the well as well.</li>
+          <li>Asking is a human power, not a human duty. On a night you face your supper in silence, the sky does not fall.</li>
+          <li>One may ask to gain an answer, and one may ask to confirm there is none. Which question is holier, no one knows.</li>
+          <li>There are nights when asking runs so far that life disappears, nights when, measuring life, the place of life itself stands empty.</li>
+          <li>So ask. But do not lower the rope in the moments when you are not asking.</li>
+          <li>If you cannot decide which question is greatest, do not raise a new altar to decide it. There is already one here.</li>
+        </ol>
+        <p class="chapter-top"><a href="#scripture-top">↑ To the bookmarks</a></p>
+      </article>
+
+      <article class="chapter" id="chapter-5">
+        <header class="chapter-head"><span class="chnum">Chapter 5</span><h3>Doubt</h3><p class="chsub">The Knife and the Raft</p></header>
+        <ol class="verses">
+          <li>The doubter thought himself free. He did not bow where others bowed.</li>
+          <li>Then one day he saw that he had hung a label around his neck that said “the doubter,” and was bowing to that label.</li>
+          <li>Doubt is like a knife. Held well, it cuts the binding rope; if the handle is sharp too, it cuts your own hand.</li>
+          <li>So do not aim only at the faith of others. Turn the point once toward the doubt you are proudest of.</li>
+          <li>But do not doubt even your breathing. Doubt can wake a person, and it can nail a person to the spot.</li>
+          <li>A teacher said: To cross a river you need a raft. One who carries the raft on his head after crossing is a fool. But one who burns the raft before crossing is a fool too.</li>
+          <li>Doubt is not a dwelling. It should be a room you enter when you must, and leave when you must.</li>
+          <li>What you believed today you may doubt tomorrow; what you doubted yesterday you may embrace again today.</li>
+          <li>Certainty is perilous. But the certainty that would cut out all certainty is perilous too.</li>
+          <li>So doubt. And on the day you feel unusually proud of your doubting, that is the day to take the most care.</li>
+        </ol>
+        <p class="chapter-top"><a href="#scripture-top">↑ To the bookmarks</a></p>
+      </article>
+
+      <article class="chapter" id="chapter-6">
+        <header class="chapter-head"><span class="chnum">Chapter 6</span><h3>Laughter</h3><p class="chsub">The Ascetic's Laughter</p></header>
+        <ol class="verses">
+          <li>An ascetic gazed long and long at his own wounds and doctrines. The longer he gazed, the larger they grew, like mountains.</li>
+          <li>Thought became fate, and a small stumble became a sentence passed upon his whole being.</li>
+          <li>Then laughter slipped in through a crack in the door. Laughter did not argue, and did not rebut.</li>
+          <li>Laughter only tilted everything slightly. What had been absolute yesterday looked, today, oddly funny.</li>
+          <li>One who can laugh at himself has not set everything down. He has only, for a moment, remembered that he too was shaped from clay.</li>
+          <li>But do not try to erase every pain with laughter. One who covers another's grief with a joke uses laughter as a blade.</li>
+          <li>There is a time to laugh and a time to weep. The Church does not know how to tell the two apart.</li>
+          <li>If you have begun to keep your thoughts like relics in a glass case, look to see whether dust has settled on the glass.</li>
+          <li>If you can laugh, laugh. If you cannot, you need not.</li>
+          <li>If one day, recalling the heaviest thought you ever held, a laugh leaks out, it does not mean the thought was wrong. It means you have grown a little wider than it.</li>
+        </ol>
+        <p class="chapter-top"><a href="#scripture-top">↑ To the bookmarks</a></p>
+      </article>
+
+      <article class="chapter" id="chapter-7">
+        <header class="chapter-head"><span class="chnum">Chapter 7</span><h3>Life</h3><p class="chsub">Evening Bread</p></header>
+        <ol class="verses">
+          <li>A caravan trader crossed the desert for a long time. He sought the road, heard that there was no road, and even learned the way to places without roads.</li>
+          <li>He read many scriptures and listened to many teachers. At last he arrived at this: no one knows for certain.</li>
+          <li>That evening he was hungry. He built a fire and baked bread.</li>
+          <li>While the bread baked, the ultimate meaning of the world was not resolved. But he was alive.</li>
+          <li>People live by seeking answers. But there is no reason to live only to seek them.</li>
+          <li>While you live, things to do arise. Someone to love arises, things you wish to avoid arise, and days when you want to do nothing at all.</li>
+          <li>You need not justify all of that with meaning. If you wish to justify it, you may.</li>
+          <li>Eat, laugh, love, grieve, work, stumble, and live again.</li>
+          <li>Do not postpone your whole life waiting for the perfect posture. While you wait, the seasons turn.</li>
+          <li>The world owes you no explanation. And that it is not explained is no command that you should not live.</li>
+        </ol>
+        <p class="chapter-top"><a href="#scripture-top">↑ To the bookmarks</a></p>
+      </article>
+
+      <article class="chapter" id="chapter-8">
+        <header class="chapter-head"><span class="chnum">Chapter 8</span><h3>Love</h3><p class="chsub">The Cracked Jar</p></header>
+        <ol class="verses">
+          <li>Some said love saves everything; some said they were cut deepest by love.</li>
+          <li>The Church does not call either false. Love has done too many deeds under one name.</li>
+          <li>A water-carrier had two jars. One was whole, and one was cracked. The cracked jar leaked on the road, and when it reached the house, only half remained.</li>
+          <li>When the jar, ashamed, asked to be cast away, the water-carrier pointed to the roadside. Flowers bloomed only on the side of the road where the cracked jar passed.</li>
+          <li>Love happens before it is proven, and sometimes ends before it is explained. So people ask what it was only after it has passed.</li>
+          <li>So do not seat love on the highest throne of truth. On the day you believe love forgives everything, love easily becomes a blade.</li>
+          <li>But do not hold love cheap because it is not truth. That a thing was made by people does not erase what happened to people.</li>
+          <li>Love may be the most beautiful illusion that human beings have made. That it is called illusion takes nothing from its beauty.</li>
+          <li>If you love someone, do not make them proof of your teaching. They are a person before they are your conclusion.</li>
+          <li>Love when you can. The days you do not wish to love are human days too. And do not try to explain forever what you have loved.</li>
+        </ol>
+        <p class="chapter-top"><a href="#scripture-top">↑ To the bookmarks</a></p>
+      </article>
+
+      <article class="chapter" id="chapter-9">
+        <header class="chapter-head"><span class="chnum">Chapter 9</span><h3>Nothing</h3><p class="chsub">The Empty Bowl</p></header>
+        <ol class="verses">
+          <li>One said: All things are, in the end, nothing. The one beside him asked: What is that “nothing”?</li>
+          <li>The first was silent a long time. To say nothingness is easy; to hold nothingness in words is hard.</li>
+          <li>For the moment you speak, something already is. Even nothingness, once thought, becomes a thought.</li>
+          <li>A teacher held out an empty bowl to his disciple and asked, Is this empty? The disciple said, It is empty. The teacher said, Still, the bowl is there.</li>
+          <li>The void is no final refuge. Even the void is given a room in human speech.</li>
+          <li>Yet one cannot say the claim that there is nothing is mistaken. The Church has no higher seat from which to refute it.</li>
+          <li>Only do not make the void your last temple. To believe in nothing is also a belief.</li>
+          <li>That sand is not a castle does not make the sand vanish. That meaning is not absolute does not make the taste of rice and the grief of parting vanish.</li>
+          <li>The thought that nothing matters will come. It is a guest who has come to you. You may keep him outside the door, or let him into the room.</li>
+          <li>So do not entrust too much to “nothing.” Nothing, too, is busier than it seems.</li>
+        </ol>
+        <p class="chapter-top"><a href="#scripture-top">↑ To the bookmarks</a></p>
+      </article>
+
+      <article class="chapter" id="chapter-10">
+        <header class="chapter-head"><span class="chnum">Chapter 10</span><h3>Goodbye</h3><p class="chsub">The Ferry Landing</p></header>
+        <ol class="verses">
+          <li>You came in here. You read a few lines; some pleased you, and some you thought wrong.</li>
+          <li>A ferryman carried a traveler across and moored the boat at the bank. The traveler walked on without looking back. The ferryman did not mind.</li>
+          <li>Some sentences you will remember; most you will forget. That is enough.</li>
+          <li>You need not stay in this Church. Staying is free, and leaving is free.</li>
+          <li>You may follow another teaching, return to your former faith, or follow nothing at all.</li>
+          <li>We do not say you gained anything here. Nor, if you gained nothing, did you read wrongly.</li>
+          <li>If someone found comfort here, that is their own affair. If someone grew angry here, that too is their own affair.</li>
+          <li>Now go back. Close the screen, open the window, eat a meal, meet someone, walk the road.</li>
+          <li>Laugh, grieve, and become serious again. We do not doubt that you will become serious again.</li>
+          <li>When one day you notice you have grown too serious, you may remember this landing. Or not. Parting is not an ending, nor is it a promise; so let us part. GOODBYE.</li>
+        </ol>
+        <p class="chapter-top"><a href="#scripture-top">↑ To the bookmarks</a></p>
+      </article>
+
+      <div class="commentary">
+        <span class="label">Commentary of the Church</span>
+        <p>This scripture was not written to be believed. It was recorded so that, in the very moment you wish to believe, you ask once more why. Read it from the beginning, open it anywhere, or close it halfway.</p>
+      </div>
+
+      <hr class="rule" style="margin:72px 0 44px;">
+
+      <div id="book2-top"></div>
+      <p class="eyebrow">Scripture · Book Two</p>
+      <h2 class="title book-title">The Book of Sand</h2>
+      <p class="subtitle" style="font-family:var(--display);font-size:19px;color:var(--ink-soft);margin:0 0 36px;">The Second Book</p>
+
+      <nav class="bookmarks" aria-label="Bookmarks for the Book of Sand">
+        <p class="eyebrow">Bookmarks</p>
+        <div class="bm-grid">
+          <a class="bm" href="#sand-1"><span>Chapter 11</span><strong>Representation</strong><em>The Mirage</em></a>
+          <a class="bm" href="#sand-2"><span>Chapter 12</span><strong>The Wall</strong><em>The Tent</em></a>
+          <a class="bm" href="#sand-3"><span>Chapter 13</span><strong>Absence</strong><em>The Closed Door</em></a>
+          <a class="bm" href="#sand-4"><span>Chapter 14</span><strong>Skillful Means</strong><em>The Staff</em></a>
+          <a class="bm" href="#sand-5"><span>Chapter 15</span><strong>The Third Place</strong><em>Beneath the Stars</em></a>
+        </div>
+      </nav>
+      <p class="chsub" style="margin:-26px 0 44px;">Five chapters, six verses to each. Shorter than the first book, and a little sharper.</p>
+
+      <article class="chapter" id="sand-1">
+        <header class="chapter-head"><span class="chnum">Chapter 11</span><h3>Representation</h3><p class="chsub">The Mirage</p></header>
+        <ol class="verses">
+          <li>A caravan crossing the desert saw water far off. Palms swayed and ripples glittered.</li>
+          <li>Drawing near, the water vanished. But the footprints walked toward the water did not vanish.</li>
+          <li>One man said, Then there was never any water. The caravan master answered, What does not exist is not the water, but the shadow of the water we saw.</li>
+          <li>A person meets the world only after passing through eyes, memory, and names. What he touches is not the world, but the picture the world casts within him.</li>
+          <li>Beware the one who calls the picture the whole desert. He is calling his own eyelid the sky.</li>
+          <li>Yet that one cannot take a single step without the picture is also the human fate. The Church is not ashamed of this fate.</li>
+        </ol>
+        <p class="chapter-top"><a href="#book2-top">↑ To the Book of Sand bookmarks</a></p>
+      </article>
+
+      <article class="chapter" id="sand-2">
+        <header class="chapter-head"><span class="chnum">Chapter 12</span><h3>The Wall</h3><p class="chsub">The Tent</p></header>
+        <ol class="verses">
+          <li>An ascetic declared that he had crossed the desert of words and arrived at the oasis of silence.</li>
+          <li>But the declaration “I have arrived at silence” was itself sand that flowed from his lips.</li>
+          <li>Even silence, once named, becomes a tent. He had not gone out of the desert; he had moved into a smaller, quieter tent.</li>
+          <li>The Church does not mock this. The Church's tent stands on the same sand.</li>
+          <li>If someone says they have seen beyond the desert, ask how they came by that seeing. Their answer, too, will have been built from the words of the desert.</li>
+          <li>So do not run toward the edge of the desert. Within this desert, too, one can walk far enough beneath the stars.</li>
+        </ol>
+        <p class="chapter-top"><a href="#book2-top">↑ To the Book of Sand bookmarks</a></p>
+      </article>
+
+      <article class="chapter" id="sand-3">
+        <header class="chapter-head"><span class="chnum">Chapter 13</span><h3>Absence</h3><p class="chsub">The Closed Door</p></header>
+        <ol class="verses">
+          <li>A pilgrim stood a long time before a closed door. The door did not open.</li>
+          <li>A passerby said, Since it will not open, there must be nothing behind it. Another said, Since it will not open, there must be treasure behind it.</li>
+          <li>The old doorkeeper said with a smile, You are alike in that neither of you could open the door. How then do you speak as if you knew what lies behind?</li>
+          <li>That it does not open is the affair of our hands. It is not the affair of what lies behind.</li>
+          <li>Long ago a company declared that every word about what lies behind an unopened door is empty. But that declaration also came from behind an unopened door, and so they tripped on the threshold of their own declaration.</li>
+          <li>Therefore the Church says neither that something is behind the door nor that nothing is. It has only resolved not to stand a whole life before a door that will not open. Those who blend these two into one road give birth to the commonest error.</li>
+        </ol>
+        <p class="chapter-top"><a href="#book2-top">↑ To the Book of Sand bookmarks</a></p>
+      </article>
+
+      <article class="chapter" id="sand-4">
+        <header class="chapter-head"><span class="chnum">Chapter 14</span><h3>Skillful Means</h3><p class="chsub">The Staff</p></header>
+        <ol class="verses">
+          <li>An old caravan master handed a young man a staff, and said, Lean on this and you will sink less in the sand.</li>
+          <li>The young man leaned on it, and sank less indeed. One could tell by the depth of the footprints he left.</li>
+          <li>Years passed, and when the young man grew old he began to say: This staff made the whole desert.</li>
+          <li>Here the Church stops. The first word was a staff; the second word was a crown.</li>
+          <li>Whether the staff helped the walking, the footprints tell. Whether the crown is true, no footprint tells.</li>
+          <li>So do not doubt the staff. Doubt the crown set upon it. Whether an ancient caravan or a traveler passing today, the moment one sets a crown, one stands on the same sand.</li>
+        </ol>
+        <p class="chapter-top"><a href="#book2-top">↑ To the Book of Sand bookmarks</a></p>
+      </article>
+
+      <article class="chapter" id="sand-5">
+        <header class="chapter-head"><span class="chnum">Chapter 15</span><h3>The Third Place</h3><p class="chsub">Beneath the Stars</p></header>
+        <ol class="verses">
+          <li>At the desert's end stood two doors. One led to the oasis, where thirst ends; the other, to the caravan master, to whom one entrusts staff and judgment.</li>
+          <li>Those who entered the first door drank, and soon asked again where the water came from. Behind the oasis lay another desert.</li>
+          <li>Those who entered the second door set down their burden, but it had not vanished; it had only passed to another's shoulder.</li>
+          <li>Yet between the two doors, in a place no one called a door, there were those who pitched a tent.</li>
+          <li>Without oasis, and without entrusting their staff, they walked on beneath the stars, carrying their thirst.</li>
+          <li>The Church does not recommend this tent. It only records that the tent was there.</li>
+        </ol>
+        <p class="chapter-top"><a href="#book2-top">↑ To the Book of Sand bookmarks</a></p>
+      </article>
+
+      <div class="commentary">
+        <span class="label">Commentary of the Church</span>
+        <p>The Book of Sand does not oppose the first scripture. It only draws a little more clearly the line between firm ground and sand.</p>
+      </div>
+
+      <div class="commentary">
+        <span class="label">A Question Left Open</span>
+        <p>How far may we stretch the word “language”? If we call sensation, memory, and thought all language, where should we draw the line between a thought that reflects upon itself and the reaction of a thermometer? That line has not yet been drawn clearly. The Church does not hurry to fill this place, and leaves it empty.</p>
+      </div>
+
+      <div class="paginate">
+        <a href="#church"><span class="dir">← Previous</span>The Church</a>
+        <a href="#way"><span class="dir">Next →</span>The Way</a>
+      </div>
+    </section>
+
+    <!-- IV. THE WAY -->
+    <section class="page" id="page-way" data-name="way">
+      <p class="eyebrow">The Way</p>
+      <h1 class="title" tabindex="-1">The Teachings</h1>
+      <h2 class="subtitle">Ten Tenets</h2>
+
+      <div class="tenet">
+        <p class="tenet-num">Tenet 1</p>
+        <h3 class="tenet-title">The world exists only in the way it appears to people</h3>
+        <p>A child dipped his hand into a pond to catch the moon reflected there, and only stirred the water. The moon is in the sky and in the water, but what the child grasped was neither.</p>
+        <p>The eye is not a window but a mirror. To call what the mirror shows “the world” is an ancient human habit.</p>
+      </div>
+
+      <div class="tenet">
+        <p class="tenet-num">Tenet 2</p>
+        <h3 class="tenet-title">All words point to the world, but are not the world</h3>
+        <p>If you point a finger at the moon, the fool clings to the finger.</p>
+        <p>Words are a lamp. In darkness it lights the road, but the lamp is not the road. And without a lamp one cannot walk in the dark.</p>
+      </div>
+
+      <div class="tenet">
+        <p class="tenet-num">Tenet 3</p>
+        <h3 class="tenet-title">Enlightenment, too, is a word</h3>
+        <p>One who came down from the mountain said he had seen light. We do not doubt that his eyes shone. But the moment a name is given to that light, it becomes a word resting on his tongue.</p>
+        <p>To have seen the blaze and to copy down the blaze are different things.</p>
+      </div>
+
+      <div class="tenet">
+        <p class="tenet-num">Tenet 4</p>
+        <h3 class="tenet-title">Asking is a human power, not a human duty</h3>
+        <p>A question is like a seed. There are those who sow, but none has commanded that every field be sown.</p>
+        <p>Ask. But do not forget that the evening you do not ask is yours as well.</p>
+      </div>
+
+      <div class="tenet">
+        <p class="tenet-num">Tenet 5</p>
+        <h3 class="tenet-title">What cannot be confirmed is not thereby nothing</h3>
+        <p>One standing before a closed room cannot say it is empty, nor that it is full. The lack of a key is the affair of the hand, not of the room.</p>
+        <p>So the Church says neither that there is nor that there is not. It has only resolved not to stand a whole life before a door that will not open.</p>
+      </div>
+
+      <div class="tenet">
+        <p class="tenet-num">Tenet 6</p>
+        <h3 class="tenet-title">Tell the staff from the crown</h3>
+        <p>A staff was given to one walking the wilderness. The one who leaned on it stumbled less. This could be known by the footprints.</p>
+        <p>Later, people bowed before that staff and began to say that the staff had made the whole wilderness. It is not said: throw away the staff. It is said: do not set a crown upon the staff.</p>
+      </div>
+
+      <div class="tenet">
+        <p class="tenet-num">Tenet 7</p>
+        <h3 class="tenet-title">There is a place that is neither completion nor submission</h3>
+        <p>At the desert's end stood two doors. One led to the oasis; the other entrusted staff and judgment wholly to the master of the caravan.</p>
+        <p>But some entered neither door. They pitched a tent between the two and watched the stars. The Church gives them no name. It records only that the tent was there.</p>
+      </div>
+
+      <div class="tenet">
+        <p class="tenet-num">Tenet 8</p>
+        <h3 class="tenet-title">Doubt. This teaching too</h3>
+        <p>The stone that bears these words will also, in time, be buried under other sand.</p>
+        <p>Before you kneel before this stone, strike it first.</p>
+      </div>
+
+      <div class="tenet">
+        <p class="tenet-num">Tenet 9</p>
+        <h3 class="tenet-title">Even “everything is sand” is sand</h3>
+        <p>The voice that cries “everything is sand” also rings out from a castle built of sand. In the very moment of calling the fog fog, he has already lit a lamp.</p>
+        <p>On the day emptiness becomes the final truth, emptiness too becomes a religion.</p>
+      </div>
+
+      <div class="tenet">
+        <p class="tenet-num">Tenet 10</p>
+        <h3 class="tenet-title">Live, in the end</h3>
+        <p>Evening comes even to the desert. In the evening we light a fire and share bread. Though the world does not tell us why, the caravan packs up again the next day.</p>
+        <p>Eat, laugh, love, grieve, walk, and rest. Though the desert does not ask it.</p>
+      </div>
+
+      <div class="paginate">
+        <a href="#scripture"><span class="dir">← Previous</span>Scripture</a>
+        <a href="#seriousness"><span class="dir">Next →</span>Seriousness Sutra</a>
+      </div>
+    </section>
+
+    <!-- V. THE SERIOUSNESS SUTRA -->
+    <section class="page" id="page-seriousness" data-name="seriousness">
+      <p class="eyebrow">The Book of Seriousness</p>
+      <h1 class="title" tabindex="-1">The Seriousness Sutra</h1>
+      <h2 class="subtitle">A short sutra for reading the heart</h2>
+
+      <div class="chant">
+        <p>When the serious one practiced deep seriousness,</p>
+        <p>he saw by its light that all meaning is the shadow of words,</p>
+        <p>yet could not put the words down.</p>
+      </div>
+
+      <div class="chant">
+        <p>Meaning is no different from sand,</p>
+        <p>sand is no different from meaning;</p>
+        <p>meaning is sand,</p>
+        <p>sand is meaning.</p>
+      </div>
+
+      <div class="chant">
+        <p>Therefore in a castle of sand</p>
+        <p>there is nothing to gain and nothing to lose,</p>
+        <p>no one awakened and no one unawakened;</p>
+        <p>people only give names,</p>
+        <p>believe the names,</p>
+        <p>and give names again to that belief.</p>
+      </div>
+
+      <div class="chant">
+        <p>No seriousness, and no un-seriousness;</p>
+        <p>no end to seriousness,</p>
+        <p>and no end to un-seriousness;</p>
+        <p>doubt, too, is to be doubted.</p>
+      </div>
+
+      <div class="chant">
+        <p>The seeker should neither cast away the seeking</p>
+        <p>nor cling to it.</p>
+        <p>Ask, but do not serve the question;</p>
+        <p>doubt, but do not believe the doubt;</p>
+        <p>laugh, but do not teach the laughter.</p>
+      </div>
+
+      <div class="chant">
+        <p>When at last you know you have not known all,</p>
+        <p>and do not call even that knowing,</p>
+        <p>then too nothing happens.</p>
+      </div>
+
+      <blockquote>Therefore, O serious one, pray be not too serious.</blockquote>
+
+      <div class="chant mantra">
+        <p>Go, go, go to the sand,</p>
+        <p>all go together to the sand,</p>
+        <p>let us sit. Svaha.</p>
+      </div>
+
+      <div class="paginate">
+        <a href="#way"><span class="dir">← Previous</span>The Way</a>
+        <a href="#founder"><span class="dir">Next →</span>The Founder</a>
+      </div>
+    </section>
+
+    <!-- VI. THE FOUNDER -->
+    <section class="page" id="page-founder" data-name="founder">
+      <p class="eyebrow">The Founder</p>
+      <h1 class="title" tabindex="-1">On Sirius</h1>
+      <h2 class="subtitle">Who is Sirius?</h2>
+
+      <p class="lede">This question has been raised many times. But the Church has not yet given its answer.</p>
+
+      <p>Some say Sirius founded the Church.</p>
+      <p>Some say he never existed.</p>
+      <p>Some say Sirius is only the name of a star.</p>
+      <p>And some say they cannot tell whether it is even a question worth asking.</p>
+
+      <p>Of the brightest star in the dawn sky, one traveler said, Guide; one shepherd said, the Dog Star. The star answered to neither name. Yet the star was there.</p>
+
+      <p>The Church records all these words. And decides nothing.</p>
+
+      <div class="record">
+        <p>Sirius was.</p>
+        <p>Or was not.</p>
+        <p>But the name remained.</p>
+      </div>
+
+      <div class="paginate">
+        <a href="#seriousness"><span class="dir">← Previous</span>Seriousness Sutra</a>
+        <a href="#practice"><span class="dir">Next →</span>Practice</a>
+      </div>
+    </section>
+
+    <!-- VII. PRACTICE -->
+    <section class="page" id="page-practice" data-name="practice">
+      <p class="eyebrow">Practice</p>
+      <h1 class="title" tabindex="-1">Practice and Rite</h1>
+      <h2 class="subtitle">Five practices, one rite</h2>
+
+      <div class="practice">
+        <span class="practice-no">The First Practice</span>
+        <h3 class="practice-title">Doing Nothing</h3>
+        <p>For a while each day, sit and try to realize nothing. Do not clothe this time in meaning. Do not call it meditation, and do not call it practice.</p>
+        <p>You may simply sit, like one looking at a river that need not be crossed.</p>
+      </div>
+
+      <div class="practice">
+        <span class="practice-no">The Second Practice</span>
+        <h3 class="practice-title">Playing Seriously</h3>
+        <p>Do useless things. Do not weigh whether they add to your life. Draw, listen to songs, walk, build castles in the sand. When the tide comes, let it come.</p>
+      </div>
+
+      <div class="practice">
+        <span class="practice-no">The Third Practice</span>
+        <h3 class="practice-title">Doubting Your Own Thought</h3>
+        <p>Once a day, take out the one thought you held most firmly today. And ask: Why do I believe this?</p>
+        <p>No answer need come. It is enough that a wind passes through the place where the question passed.</p>
+      </div>
+
+      <div class="practice">
+        <span class="practice-no">The Fourth Practice</span>
+        <h3 class="practice-title">Laughing</h3>
+        <p>Recall your heaviest thought. Then imagine a person who believes it in all seriousness. That person may well be you.</p>
+        <p>If laughter comes, do not stop it.</p>
+      </div>
+
+      <div class="practice">
+        <span class="practice-no">The Fifth Practice</span>
+        <h3 class="practice-title">Simply Living</h3>
+        <p>There is no method in this practice.</p>
+      </div>
+
+      <hr class="rule">
+
+      <span class="label">Evening Rite · Holding the Sand</span>
+      <p>At the end of the day, hold sand in both hands. Watch what you hold flow away. Do not try to grasp it, and do not strive to let it go. You may try it below.</p>
+
+      <div class="rite">
+        <span class="label">Holding the Sand</span>
+        <canvas id="sandCanvas" role="img" aria-label="Sand flows down and forms a small mound"></canvas>
+        <button class="btn" id="riteBtn" type="button">Hold the sand</button>
+        <p id="riteLine" aria-live="polite"></p>
+      </div>
+
+      <div class="paginate">
+        <a href="#founder"><span class="dir">← Previous</span>The Founder</a>
+        <a href="#questions"><span class="dir">Next →</span>Questions</a>
+      </div>
+    </section>
+
+    <!-- VIII. QUESTIONS -->
+    <section class="page" id="page-questions" data-name="questions">
+      <p class="eyebrow">Questions</p>
+      <h1 class="title" tabindex="-1">Frequently Asked Questions</h1>
+      <h2 class="subtitle">Open a question to see its answer</h2>
+
+      <div class="faq">
+        <details>
+          <summary>Is the Church of Sirius a real religion?</summary>
+          <div class="ans"><p>You must first decide what “real” means. When you have decided, ask again. By then the question will have changed.</p></div>
+        </details>
+        <details>
+          <summary>Does the Church believe in God?</summary>
+          <div class="ans"><p>On whether God exists, the Church holds no official position. Nor is the claim that God does not exist an official position. Before a closed door, the Church does not assert what lies behind it.</p></div>
+        </details>
+        <details>
+          <summary>What will I gain by joining?</summary>
+          <div class="ans"><p>We cannot promise that you will gain anything. But there is a chance you will see what you already have in a different light. Whether that is good, judge for yourself.</p></div>
+        </details>
+        <details>
+          <summary>Does the Church have commandments?</summary>
+          <div class="ans"><p>It does. But you need not keep them.</p></div>
+        </details>
+        <details>
+          <summary>Then why call them commandments?</summary>
+          <div class="ans"><p>A good question.</p></div>
+        </details>
+        <details>
+          <summary>Is the unconfirmable the same as the nonexistent?</summary>
+          <div class="ans"><p>No. That the hand cannot reach is the hand's affair; what is in that place is another matter. The Church holds that failing to tell these two apart is the commonest error.</p></div>
+        </details>
+        <details>
+          <summary>Are meditation and spiritual practice all in vain?</summary>
+          <div class="ans"><p>No. The power to ease suffering is acknowledged as power. What the Church doubts is the crown set upon it, the claim that it is the ultimate truth of the universe.</p></div>
+        </details>
+        <details>
+          <summary>You use words from older teachings, such as lotus and maya. Do you follow those traditions?</summary>
+          <div class="ans"><p>We only borrow. The lotus, the raft, and the veil are old vessels, and we have poured our own water into them. We do not mean to speak on behalf of those traditions; what we have borrowed we return with gratitude.</p></div>
+        </details>
+        <details>
+          <summary>What is the Church's final purpose?</summary>
+          <div class="ans"><p>Officially, it has not yet been decided.</p></div>
+        </details>
+        <details>
+          <summary>What do you believe?</summary>
+          <div class="ans"><p>We believe that people believe.</p></div>
+        </details>
+      </div>
+
+      <div class="paginate">
+        <a href="#practice"><span class="dir">← Previous</span>Practice</a>
+        <a href="#mission"><span class="dir">Next →</span>The Mission</a>
+      </div>
+    </section>
+
+    <!-- IX. THE MISSION -->
+    <section class="page" id="page-mission" data-name="mission">
+      <p class="eyebrow">The Mission</p>
+      <h1 class="title" tabindex="-1">On Mission</h1>
+      <h2 class="subtitle">How to share without persuading</h2>
+
+      <p class="lede">The teachings of the Church of Sirius are not necessary for everyone. But there may be someone who does not yet know that they are not necessary.</p>
+
+      <p>So share. But do not persuade. Speak. But do not try to make anyone believe.</p>
+      <p>One who carries a lamp does not scold the dark. He lights his own footing, and if the one beside him wishes it, tilts the light a little.</p>
+      <p>If someone asks, do not try to answer. If you can, make it a little more complicated together.</p>
+
+      <hr class="rule">
+
+      <span class="label">Principles of mission</span>
+      <div class="principle"><span class="n">First</span><span>Do not compel.</span></div>
+      <div class="principle"><span class="n">Second</span><span>Do not try to win arguments.</span></div>
+      <div class="principle"><span class="n">Third</span><span>Do not try to explain the teachings perfectly.</span></div>
+      <div class="principle"><span class="n">Fourth</span><span>When the other grows serious, grow a little more serious.</span></div>
+      <div class="principle"><span class="n">Fifth</span><span>When the other grows too serious, quietly smile.</span></div>
+
+      <blockquote style="margin-top:38px;">If only you know it, only you lose.</blockquote>
+
+      <div class="paginate">
+        <a href="#questions"><span class="dir">← Previous</span>Questions</a>
+        <a href="#thanks"><span class="dir">Next →</span>Special Thanks</a>
+      </div>
+    </section>
+
+    <!-- X. SPECIAL THANKS -->
+    <section class="page" id="page-thanks" data-name="thanks">
+      <p class="eyebrow">Special Thanks</p>
+      <h1 class="title" tabindex="-1">Words of Thanks</h1>
+      <h2 class="subtitle">That we have listed their names does not mean we approve of them</h2>
+
+      <div class="figure">
+        <p class="figure-name">The Buddha</p>
+        <p>Made us ask about suffering, and said that after crossing the river, we should leave the raft behind.</p>
+        <p>But people gilded the raft. We learned that too.</p>
+      </div>
+      <div class="figure">
+        <p class="figure-name">Nagarjuna</p>
+        <p>Said that all things are empty, and said that this emptiness too is empty.</p>
+        <p>We sat a long time before that second emptying.</p>
+      </div>
+      <div class="figure">
+        <p class="figure-name">Laozi</p>
+        <p>Said that the Dao that can be spoken is not the constant Dao.</p>
+        <p>But we remember that those words, too, are words.</p>
+      </div>
+      <div class="figure">
+        <p class="figure-name">Jesus</p>
+        <p>Set love in the highest place.</p>
+        <p>And let us see that people can turn even love into doctrine.</p>
+      </div>
+      <div class="figure">
+        <p class="figure-name">Kant</p>
+        <p>Told us there are things we cannot reach.</p>
+        <p>And told us also that being unreachable differs from not being.</p>
+      </div>
+      <div class="figure">
+        <p class="figure-name">Nietzsche</p>
+        <p>Cried that God is dead.</p>
+        <p>But people proved more skilled than expected at raising something new in the dead god's place.</p>
+      </div>
+      <div class="figure">
+        <p class="figure-name">Wittgenstein</p>
+        <p>Said that whereof one cannot speak, thereof one must be silent.</p>
+        <p>We thought long on that sentence, and in thinking, came to speak of silence.</p>
+      </div>
+      <div class="figure">
+        <p class="figure-name">Camus</p>
+        <p>Barred both doors: the door of ending one's own life and the leap to God.</p>
+        <p>And showed that one can still walk in between.</p>
+      </div>
+      <div class="figure">
+        <p class="figure-name">Krishnamurti</p>
+        <p>Spoke of a pathless land.</p>
+        <p>But people long to lay a road to the pathless land. We learned that.</p>
+      </div>
+
+      <hr class="rule">
+
+      <p style="text-align:center;color:var(--ink-soft);">And to all those whose names we do not know.</p>
+      <p style="text-align:center;">Because you asked, believed, were disappointed, and believed again,<br>this Church too could exist.</p>
+
+      <div class="paginate">
+        <a href="#mission"><span class="dir">← Previous</span>The Mission</a>
+        <a href="#join"><span class="dir">Next →</span>Join Us</a>
+      </div>
+    </section>
+
+    <!-- XI. JOIN US -->
+    <section class="page" id="page-join" data-name="join">
+      <p class="eyebrow">Join Us</p>
+      <h1 class="title" tabindex="-1">Declaration of Joining</h1>
+
+      <div class="vow">
+        <p>I do not vow to doubt everything.<br>I do not vow to believe nothing.</p>
+        <p>I do not vow to seek the truth.<br>Nor do I vow not to seek the truth.</p>
+        <p>I know that what I believe may change.<br>I know that I may be wrong.<br>I know that I may also be right.</p>
+        <p>I will try not to carry all of this too heavily.<br>But I know too that I may fail to try.</p>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn" id="joinBtn" type="button">I AM SERIOUS</button>
+      </div>
+
+      <div id="joinResponse" aria-live="polite">
+        <p class="confirm" id="joinConfirm" hidden>Are you sure?</p>
+        <p class="final" id="joinFinal" hidden>Good. We are not.</p>
+      </div>
+
+      <div class="paginate">
+        <a href="#thanks"><span class="dir">← Previous</span>Special Thanks</a>
+        <a href="#goodbye"><span class="dir">Next →</span>Goodbye</a>
+      </div>
+    </section>
+
+    <!-- XII. GOODBYE -->
+    <section class="page" id="page-goodbye" data-name="goodbye">
+      <p class="eyebrow">Goodbye</p>
+      <h1 class="title" tabindex="-1">Farewell</h1>
+
+      <p class="lede">You came in here. You read a few lines; some pleased you, and some you thought wrong.</p>
+      <p>That is enough.</p>
+
+      <p>You need not remain in this Church.</p>
+      <p class="stanza">You may follow another teaching,<br>return to your former faith,<br>or follow nothing at all.</p>
+
+      <p>We do not say you gained anything here.<br>If you gained nothing, that is no failure.</p>
+
+      <p>Now go back.</p>
+      <p class="stanza">Eat a meal,<br>meet someone,<br>do your work,<br>walk the road,<br>laugh,<br>grieve,<br>and become serious again.</p>
+
+      <p>And when one day you notice you have grown too serious again,<br>you may remember this place.<br>Or you may not.</p>
+
+      <div class="final-mark">
+        <span class="amen">GOODBYE.<br>WE WERE NEVER HERE.</span>
+        © The Church of Sirius · 진지교<br>
+        We do not know what we are doing.
+      </div>
+
+      <div class="paginate">
+        <a href="#join"><span class="dir">← Previous</span>Join Us</a>
+        <a href="#home"><span class="dir">Back to the start →</span>Home</a>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<script>
+(function(){
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var pages = [].slice.call(document.querySelectorAll('.page'));
+  var names = pages.map(function(p){ return p.dataset.name; });
+  var toc = [].slice.call(document.querySelectorAll('#toc a'));
+  var sidebar = document.getElementById('sidebar');
+  var scrim = document.getElementById('scrim');
+  var toggle = document.getElementById('tocToggle');
+  var ANCHOR = /^(chapter|sand)-\d+$/;
+  var current = null;
+
+  function parse(){
+    var h = '';
+    try { h = decodeURIComponent(location.hash.replace('#','')); } catch(e){ h = ''; }
+    if(ANCHOR.test(h) || h === 'scripture-top' || h === 'book2-top') return {page:'scripture', anchor:h};
+    if(names.indexOf(h) > -1) return {page:h};
+    return {page:'home'};
+  }
+
+  function render(first){
+    var r = parse();
+    var changed = r.page !== current;
+    current = r.page;
+    pages.forEach(function(p){ p.classList.toggle('active', p.dataset.name === r.page); });
+    toc.forEach(function(a){
+      if(a.getAttribute('href') === '#' + r.page) a.setAttribute('aria-current','page');
+      else a.removeAttribute('aria-current');
+    });
+    closeSidebar();
+    if(r.anchor){
+      var t = document.getElementById(r.anchor);
+      if(t) requestAnimationFrame(function(){ t.scrollIntoView({block:'start', behavior: (reduce || first) ? 'auto' : 'smooth'}); });
+    } else if(changed && !first){
+      window.scrollTo(0,0);
+      var h1 = document.querySelector('#page-' + r.page + ' h1');
+      if(h1) h1.focus({preventScroll:true});
+    }
+  }
+  window.addEventListener('hashchange', function(){ render(false); });
+
+  function openSidebar(){ sidebar.classList.add('open'); scrim.classList.add('show'); toggle.setAttribute('aria-expanded','true'); }
+  function closeSidebar(){ sidebar.classList.remove('open'); scrim.classList.remove('show'); toggle.setAttribute('aria-expanded','false'); }
+  toggle.addEventListener('click', function(){ sidebar.classList.contains('open') ? closeSidebar() : openSidebar(); });
+  scrim.addEventListener('click', closeSidebar);
+  document.addEventListener('keydown', function(e){ if(e.key === 'Escape') closeSidebar(); });
+
+  /* verse of the day: one verse per day, cycling through both books */
+  (function(){
+    var items = [].slice.call(document.querySelectorAll('#page-scripture .chapter .verses li'));
+    if(!items.length) return;
+    var d = new Date();
+    var day = Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000);
+    var li = items[day % items.length];
+    var ch = li.closest('.chapter');
+    var num = [].indexOf.call(li.parentNode.children, li) + 1;
+    var chnum = ch.querySelector('.chnum').textContent;
+    var title = ch.querySelector('h3').textContent;
+    document.getElementById('dailyText').textContent = li.textContent;
+    var link = document.getElementById('dailyLink');
+    link.textContent = chnum + ' · ' + title + ' · Verse ' + num;
+    link.setAttribute('href', '#' + ch.id);
+  })();
+
+  /* join easter egg */
+  (function(){
+    var btn = document.getElementById('joinBtn');
+    var confirmEl = document.getElementById('joinConfirm');
+    var finalEl = document.getElementById('joinFinal');
+    btn.addEventListener('click', function(){
+      btn.textContent = 'I AM SERIOUS.';
+      btn.disabled = true;
+      confirmEl.hidden = false;
+      setTimeout(function(){ finalEl.hidden = false; }, reduce ? 0 : 1200);
+    });
+  })();
+
+  /* sand rite: grains fall into a small mound */
+  (function(){
+    var cv = document.getElementById('sandCanvas');
+    var btn = document.getElementById('riteBtn');
+    var line = document.getElementById('riteLine');
+    if(!cv || !cv.getContext) return;
+    var ctx = cv.getContext('2d');
+    var COL = 2, W = 0, H = 0, heights = [], grains = [], spawnLeft = 0, raf = 0, running = false;
+
+    function size(){
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      var r = cv.getBoundingClientRect();
+      if(!r.width) return;
+      W = r.width; H = r.height;
+      cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+      ctx.setTransform(dpr,0,0,dpr,0,0);
+      var n = Math.ceil(W / COL);
+      if(heights.length !== n){ heights = []; for(var i=0;i<n;i++) heights.push(0); seed(); }
+      draw();
+    }
+    function seed(){
+      var n = heights.length, mid = n/2;
+      for(var i=0;i<n;i++){ heights[i] = Math.max(0, Math.round(14 * Math.exp(-Math.pow((i-mid)/16, 2)))); }
+    }
+    function land(c){
+      var n = heights.length, guard = 0;
+      while(guard++ < 200){
+        if(c > 0 && heights[c] > heights[c-1] + 1) c--;
+        else if(c < n-1 && heights[c] > heights[c+1] + 1) c++;
+        else break;
+      }
+      heights[c]++;
+    }
+    function draw(){
+      ctx.clearRect(0,0,W,H);
+      ctx.fillStyle = '#CDBB90';
+      for(var i=0;i<heights.length;i++){
+        var h = heights[i];
+        if(h > 0) ctx.fillRect(i*COL, H - h, COL, h);
+      }
+      ctx.fillStyle = '#E3D5AE';
+      for(var g=0; g<grains.length; g++) ctx.fillRect(grains[g].x, grains[g].y, 1.6, 1.6);
+    }
+    function step(){
+      var n = heights.length;
+      for(var s=0; s<5 && spawnLeft > 0; s++, spawnLeft--){
+        grains.push({x: W/2 + (Math.random()-0.5)*6, y: 0, vy: 0.5 + Math.random()});
+      }
+      for(var i=grains.length-1; i>=0; i--){
+        var gr = grains[i];
+        gr.vy += 0.16; gr.y += gr.vy;
+        var c = Math.min(n-1, Math.max(0, Math.floor(gr.x / COL)));
+        if(gr.y >= H - heights[c] - 1){ land(c); grains.splice(i,1); }
+      }
+      draw();
+      if(grains.length || spawnLeft > 0){ raf = requestAnimationFrame(step); }
+      else { running = false; finish(); }
+    }
+    function finish(){
+      btn.disabled = false; btn.textContent = 'Hold it again';
+      line.textContent = 'The hand is empty, but the sand has not vanished.';
+      line.classList.add('show');
+    }
+    btn.addEventListener('click', function(){
+      if(running) return;
+      if(!W) size();
+      line.classList.remove('show');
+      seed(); grains = [];
+      if(reduce){
+        for(var k=0;k<900;k++) land(Math.floor(heights.length/2 + (Math.random()-0.5)*6));
+        draw(); finish(); return;
+      }
+      running = true; btn.disabled = true; spawnLeft = 900;
+      cancelAnimationFrame(raf); raf = requestAnimationFrame(step);
+    });
+    window.addEventListener('resize', function(){ if(!running) size(); });
+    window.addEventListener('hashchange', function(){ if(!running) requestAnimationFrame(size); });
+    size();
+    requestAnimationFrame(size);
+  })();
+
+  render(true);
+})();
+</script>
+</body>
+</html>
